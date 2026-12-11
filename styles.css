@@ -22,6 +22,16 @@ body, html {
     pointer-events: none;
 }
 
+/* Keep page content above the shared particle background. */
+#particleCanvas ~ main {
+    position: relative;
+    z-index: 1;
+}
+
+#particleCanvas ~ footer {
+    z-index: 1;
+}
+
 /* Navigation Menu */
 nav {
     position: fixed;
