@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="../../logo/varb-favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../../logo/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <title>Block Racer - VARB.DEV</title>
 </head>
 <body>
     <nav>
         <a href="../../index.html" class="logo-link">
-            <img src="../../logo/varb-logo.svg" alt="VARB Logo">
+            <img src="../../logo/logo.svg" alt="VARB Logo">
         </a>
         <ul class="nav-links">
             <li><a href="../../index.html">Home</a></li>
@@ -19,30 +19,28 @@
         </ul>
     </nav>
 
-    <canvas id="gameCanvas"></canvas>
+    <main class="game-area">
+        <canvas id="gameCanvas"></canvas>
 
-    <button id="scoreDisplay" class="score-display" type="button" aria-pressed="true" aria-describedby="scoreFogHint" hidden>
-        Score: <span id="score">0</span>
-    </button>
-    <span id="scoreFogHint" hidden>Toggle fog</span>
+        <button id="scoreDisplay" class="score-display" type="button" aria-pressed="true" aria-describedby="scoreFogHint" hidden>
+            Score: <span id="score">0</span>
+        </button>
+        <span id="scoreFogHint" hidden>Toggle fog</span>
 
-    <div id="startScreen" class="overlay">
-        <div class="overlay-content">
-            <h1>BLOCK RACER</h1>
+        <section id="startScreen" class="game-popup" aria-labelledby="startTitle">
+            <h1 id="startTitle">BLOCK RACER</h1>
             <p>Steer the arrow left and right to avoid blocks</p>
             <p class="controls">Use <strong>Arrow Keys</strong> or <strong>A / D</strong> to steer</p>
-            <button id="startButton" class="game-button">START GAME</button>
-        </div>
-    </div>
+            <button id="startButton" class="game-button" type="button">START GAME</button>
+        </section>
 
-    <div id="gameOverScreen" class="overlay hidden">
-        <div class="overlay-content">
-            <h1>GAME OVER</h1>
+        <section id="gameOverScreen" class="game-popup" aria-labelledby="gameOverTitle" hidden>
+            <h1 id="gameOverTitle">GAME OVER</h1>
             <p class="final-score">Score: <span id="finalScore">0</span></p>
-            <button id="restartButton" class="game-button">PLAY AGAIN</button>
+            <button id="restartButton" class="game-button" type="button">PLAY AGAIN</button>
             <a href="../../index.html" class="game-button secondary">BACK TO HOME</a>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <footer>
         <a href="../../impressum.html">Impressum</a>

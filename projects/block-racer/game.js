@@ -377,8 +377,8 @@ function startGame() {
 
     initBlocks();
 
-    startScreen.classList.add('hidden');
-    gameOverScreen.classList.add('hidden');
+    startScreen.hidden = true;
+    gameOverScreen.hidden = true;
     scoreDisplay.hidden = false;
 
     scoreText.textContent = '0';
@@ -388,7 +388,7 @@ function startGame() {
 function gameOver() {
     gameRunning = false;
     finalScoreText.textContent = Math.floor(score);
-    gameOverScreen.classList.remove('hidden');
+    gameOverScreen.hidden = false;
     scoreDisplay.hidden = true;
 }
 
