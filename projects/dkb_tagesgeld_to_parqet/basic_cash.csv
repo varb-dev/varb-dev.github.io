@@ -1,0 +1,5 @@
+date;amount;tax;fee;type;holding
+2021-01-04;1000;0;0;TransferIn;HOLDING_ID
+2021-02-04;-1;0;0;Interest;HOLDING_ID
+2021-10-04;10;0;0;Interest;HOLDING_ID
+2021-12-04;1000;0;0;TransferOut;HOLDING_ID

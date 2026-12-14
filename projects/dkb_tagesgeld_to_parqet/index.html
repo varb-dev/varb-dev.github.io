@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="description" content="Convert DKB Tagesgeld CSV statements into Parqet cash imports. Private, local processing in your browser.">
+    <meta name="theme-color" content="#171526">
+    <link rel="icon" href="../../logo/varb-favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="converter-core.js" defer></script>
+    <script src="converter.js" defer></script>
+    <title>DKB → Parqet Converter · VARB.DEV</title>
+</head>
+<body>
+    <a class="skip-link" href="#converter">Skip to converter</a>
+    <header class="site-header">
+        <a class="wordmark" href="../../index.html" aria-label="VARB.DEV home">VARB<span>.</span>DEV</a>
+        <a class="back-link" href="../../projects.html"><span aria-hidden="true">←</span> All projects</a>
+    </header>
+
+    <main id="converter">
+        <div class="intro">
+            <p class="eyebrow"><span class="source-label">DKB TAGESGELD</span><span aria-hidden="true">→</span> PARQET</p>
+            <h1>Your savings.<br><span>Ready for Parqet.</span></h1>
+            <p class="lead">Turn your DKB statement into a Parqet cash import.<br class="desktop-break"> Drop a CSV, add your Holding ID, and you’re ready.</p>
+            <p class="privacy-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg> Your financial data stays on your device.</p>
+        </div>
+
+        <ol class="steps" aria-label="Conversion steps">
+            <li><span>01</span> Add your statement</li>
+            <li><span>02</span> Paste your Holding ID</li>
+            <li><span>03</span> Get your Parqet CSV</li>
+        </ol>
+
+        <section class="converter-card" aria-labelledby="upload-title">
+            <div class="card-heading"><h2 id="upload-title">Let’s convert your statement</h2><span class="file-label">CSV → CSV</span></div>
+            <div id="drop-zone" class="drop-zone" aria-busy="false">
+                <div class="file-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M28 6H13a3 3 0 0 0-3 3v30a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3V16L28 6Z"/><path d="M28 6v10h10M24 34V22m-5 5 5-5 5 5"/></svg></div>
+                <h3 id="drop-title">Drop your DKB CSV here</h3>
+                <p id="drop-hint">Your Tagesgeld transaction export, straight from DKB.</p>
+                <input type="file" id="file-input" accept=".csv,text/csv" hidden disabled aria-label="Choose DKB CSV statement" aria-describedby="drop-hint upload-limits">
+                <button type="button" class="button primary" id="choose-file" disabled>Choose a CSV file <span aria-hidden="true">↗</span></button>
+                <p class="upload-limits" id="upload-limits">One .csv file · up to 10 MB</p>
+            </div>
+            <p id="error-message" class="message error" role="alert" hidden></p>
+            <div id="file-summary" class="file-summary" hidden>
+                <div class="file-heading"><span class="file-dot" aria-hidden="true"></span><strong id="file-name"></strong><button type="button" class="text-button" id="clear-file">Clear</button></div>
+                <p id="transaction-summary"></p>
+                <div id="yearly-summary" class="yearly-summary"></div>
+                <div class="balance-summary">
+                    <p>Expected holding balance after import</p>
+                    <strong id="holding-balance"></strong>
+                    <p class="balance-note">Assumes a starting balance of €0.00. An existing holding’s balance changes by this amount.</p>
+                </div>
+                <div class="transaction-counts" aria-label="Converted transaction types">
+                    <div><strong id="transfer-in-count">0</strong><span>Transfers in</span></div>
+                    <div><strong id="transfer-out-count">0</strong><span>Transfers out</span></div>
+                    <div><strong id="interest-count">0</strong><span>Interest entries</span></div>
+                </div>
+                <button type="button" class="button primary wide" id="continue-button">Add Holding ID &amp; download <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="success-message" class="message success" role="status" hidden>
+                <strong>Your Parqet CSV is ready.</strong>
+                <p>The download has started. Import <code>basic_cash.csv</code> into the matching cash holding in Parqet.</p>
+                <a id="download-again" download="basic_cash.csv">Download again <span aria-hidden="true">↓</span></a>
+            </div>
+            <p id="status-message" class="visually-hidden" role="status" aria-live="polite"></p>
+            <div class="local-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-4-11 3 3 5-5"/></svg><p>Processed entirely in your browser. No uploads, no account connection, no data saved.</p></div>
+        </section>
+
+        <details class="mapping-details">
+            <summary>What happens to my transactions?<span aria-hidden="true">+</span></summary>
+            <div class="mapping-content">
+                <p>Booking dates and amounts are converted to Parqet’s format. Every transaction uses the Holding ID you provide.</p>
+                <table>
+                    <caption class="visually-hidden">DKB to Parqet transaction mapping</caption>
+                    <thead><tr><th scope="col">In your DKB statement</th><th scope="col">In Parqet</th></tr></thead>
+                    <tbody>
+                        <tr><td>Payer is <code>DKB AG</code></td><td><span class="type-dot interest-dot"></span>Interest</td></tr>
+                        <tr><td><code>Eingang</code></td><td><span class="type-dot"></span>TransferIn</td></tr>
+                        <tr><td><code>Ausgang</code></td><td><span class="type-dot out-dot"></span>TransferOut</td></tr>
+                    </tbody>
+                </table>
+                <p class="fine-print">The DKB AG interest rule takes priority over the transaction type. Transfer amounts are positive, as in the Parqet template; interest keeps its sign. Tax and fee are set to 0. No transactions are combined or deduplicated.</p>
+            </div>
+        </details>
+        <p class="independent-note">An independent utility. Not affiliated with DKB or Parqet.</p>
+        <noscript><p class="message error">Enable JavaScript to convert your CSV locally in this browser.</p></noscript>
+    </main>
+
+    <footer><span>A little less manual work.</span><a href="../../impressum.html">Impressum</a></footer>
+
+    <dialog id="holding-dialog" aria-labelledby="holding-title" aria-describedby="holding-description">
+        <form id="holding-form" novalidate>
+            <div class="dialog-top"><span class="eyebrow">ONE LAST STEP</span><button type="button" class="close-button" id="close-dialog" aria-label="Close Holding ID dialog">×</button></div>
+            <h2 id="holding-title">Where should it go?</h2>
+            <p id="holding-description">Copy the Holding ID of your target cash holding from the Parqet app and paste it below.</p>
+            <p id="dialog-summary" class="dialog-summary"></p>
+            <label for="holding-id">Parqet Holding ID</label>
+            <input type="text" id="holding-id" name="holding-id" placeholder="Paste your Holding ID" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="holding-hint holding-error" autofocus required>
+            <p id="holding-hint" class="field-hint">Use the ID for the cash holding you want these transactions imported into.</p>
+            <p id="holding-error" class="field-error" role="alert" hidden></p>
+            <button type="submit" class="button primary wide">Download Parqet CSV <span aria-hidden="true">↓</span></button>
+            <p class="dialog-note">Your Holding ID is used only for this export and isn’t saved.</p>
+        </form>
+    </dialog>
+</body>
+</html>

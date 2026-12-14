@@ -1,0 +1,9 @@
+column mapping
+Buchungsdatum:date
+Betrag (€):amount
+Umsatztyp:type
+
+type mapping
+Eingang:TransferIn
+Ausgang:TransferOut
+Zahlungspflichtige*r=DKB AG:Interest
