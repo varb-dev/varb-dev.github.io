@@ -1,0 +1,72 @@
+.game-container {
+    text-align: center;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.game-container h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.score-display {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    font-weight: bold;
+}
+
+#gameCanvas {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto 1rem;
+}
+
+.controls {
+    margin-top: 1.5rem;
+}
+
+.controls p {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.game-button {
+    padding: 12px 32px;
+    background-color: rgba(255, 255, 255, 0.3);
+    color: white;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.game-button:hover {
+    background-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+.game-button:active {
+    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+    .game-container h1 {
+        font-size: 2rem;
+    }
+
+    #gameCanvas {
+        width: 90vw;
+        height: 90vw;
+        max-width: 400px;
+        max-height: 400px;
+    }
+}
