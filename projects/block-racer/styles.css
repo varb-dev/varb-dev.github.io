@@ -122,6 +122,13 @@ footer a:hover {
     z-index: 100;
 }
 
+.speed-display {
+    display: block;
+    margin-top: 0.25em;
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+}
+
 /* Game Menus */
 .game-popup {
     position: absolute;
