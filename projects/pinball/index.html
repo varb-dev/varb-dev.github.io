@@ -1,0 +1,54 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple browser pinball game. Launch with Space and use A/D or the arrow keys to keep the ball in play.">
+    <meta name="theme-color" content="#483d8b">
+    <link rel="icon" href="../../logo/varb-favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="pinball.css">
+    <script src="../../particles.js" defer></script>
+    <script src="pinball.js" defer></script>
+    <title>Pinball - VARB.DEV</title>
+</head>
+<body>
+    <canvas id="particleCanvas" aria-hidden="true"></canvas>
+    <nav aria-label="Main navigation">
+        <a href="../../index.html" class="logo-link">
+            <img src="../../logo/varb-logo.svg" alt="VARB Logo">
+        </a>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="../../projects.html">Projects</a></li>
+            <li><a href="../../about.html">About</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="game-container">
+            <h1>Pinball</h1>
+            <div class="score-display">
+                <span>Score: <span id="score">0</span></span>
+                <span>Balls: <span id="balls">3</span></span>
+            </div>
+            <canvas id="gameCanvas" width="420" height="620" tabindex="0" aria-label="Pinball table" aria-describedby="gameStatus keyboardControls">
+                Pinball requires a browser with Canvas support. Use Space to launch, A or Left Arrow for the left flipper, and D or Right Arrow for the right flipper.
+            </canvas>
+            <p id="gameStatus" role="status" aria-live="polite">Press Space to launch the ball.</p>
+            <div class="controls">
+                <p id="keyboardControls"><kbd>A</kbd> / <kbd>←</kbd> left flipper &nbsp; <kbd>D</kbd> / <kbd>→</kbd> right flipper<br><kbd>Space</kbd> launch · 100 points per bumper · 3 balls</p>
+                <div class="game-actions">
+                    <button id="launchButton" class="game-button" type="button">Launch ball</button>
+                    <button id="restartButton" class="game-button" type="button">New game</button>
+                </div>
+            </div>
+            <noscript><p>Enable JavaScript to play Pinball.</p></noscript>
+        </div>
+    </main>
+
+    <footer>
+        <a href="../../impressum.html">Impressum</a>
+    </footer>
+</body>
+</html>
