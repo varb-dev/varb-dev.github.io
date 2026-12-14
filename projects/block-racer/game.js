@@ -32,14 +32,16 @@ const arrowFootprint = [
     { x: player.width / 2, z: -player.depth / 2 }
 ];
 
-// Blocks Pool
+// Block Stream
 const blocks = [];
-const maxBlocks = 24;
+let nextSpawnAt;
 const blockWidth = 60;
 const blockHeight = 60;
 const blockDepth = 60;
 const spawnDistance = 1700;
-const spawnSpread = 200;
+const firstBlockDistance = 480;
+const minBlockSpacing = blockDepth + 30;
+const maxBlockSpacing = blockDepth + 90;
 const despawnDistance = -100;
 const fogNear = spawnDistance - 600;
 const fogFar = spawnDistance - 300;
@@ -136,22 +138,10 @@ function drawPolygon(points, fill, stroke) {
 
 // Block Class
 class Block {
-    constructor() {
-        this.reset();
-    }
-
-    reset() {
+    constructor(z) {
         const spawnWidth = camera.playfieldHalfWidth * 3;
         this.x = (Math.random() - 0.5) * spawnWidth;
-        this.z = spawnDistance + Math.random() * spawnSpread;
-    }
-
-    update() {
-        this.z -= speed;
-
-        if (this.z < despawnDistance) {
-            this.reset();
-        }
+        this.z = z;
     }
 
     draw() {
@@ -210,14 +200,19 @@ class Block {
     }
 }
 
-// Initialize Blocks
 function initBlocks() {
     blocks.length = 0;
-    const spacing = (spawnDistance + spawnSpread - fogFar) / maxBlocks;
-    for (let i = 0; i < maxBlocks; i++) {
-        const block = new Block();
-        block.z = fogFar + i * spacing;
-        blocks.push(block);
+    // Fill the road ahead using the same spacing as the live stream.
+    nextSpawnAt = firstBlockDistance - spawnDistance;
+    spawnBlocks();
+}
+
+function spawnBlocks() {
+    while (nextSpawnAt <= distanceTravelled) {
+        // Keep the gap even when a frame moves past the scheduled spawn distance.
+        const z = spawnDistance + (nextSpawnAt - distanceTravelled);
+        blocks.push(new Block(z));
+        nextSpawnAt += minBlockSpacing + Math.random() * (maxBlockSpacing - minBlockSpacing);
     }
 }
 
@@ -277,8 +272,7 @@ function drawRoad() {
 function drawFog() {
     const top = canvas.height * 0.08;
     const bottom = project3D(0, 0, fogNear).y;
-    const spawnCenter = spawnDistance + spawnSpread / 2;
-    const peak = (project3D(0, 0, spawnCenter).y - top) / (bottom - top);
+    const peak = (project3D(0, 0, spawnDistance).y - top) / (bottom - top);
     const haze = ctx.createLinearGradient(0, top, 0, bottom);
     haze.addColorStop(0, 'rgba(151, 129, 210, 0)');
     haze.addColorStop(peak / 2, 'rgba(151, 129, 210, 0.13)');
@@ -304,9 +298,14 @@ function update() {
 
     keepPlayerInBounds();
 
-    // Update blocks
-    blocks.forEach(block => block.update());
+    for (let i = blocks.length - 1; i >= 0; i--) {
+        blocks[i].z -= speed;
+        if (blocks[i].z < despawnDistance) {
+            blocks.splice(i, 1);
+        }
+    }
     distanceTravelled += speed;
+    spawnBlocks();
 
     // Check collisions
     for (let block of blocks) {
