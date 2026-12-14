@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../../logo/varb-favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <title>Block Racer - VARB.DEV</title>
+</head>
+<body>
+    <nav>
+        <a href="../../index.html" class="logo-link">
+            <img src="../../logo/varb-logo.svg" alt="VARB Logo">
+        </a>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="../../projects.html">Projects</a></li>
+            <li><a href="../../about.html">About</a></li>
+        </ul>
+    </nav>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="scoreDisplay" class="score-display">
+        Score: <span id="score">0</span>
+    </div>
+
+    <div id="startScreen" class="overlay">
+        <div class="overlay-content">
+            <h1>BLOCK RACER</h1>
+            <p>Steer the arrow left and right to avoid blocks</p>
+            <p class="controls">Use <strong>Arrow Keys</strong> or <strong>A / D</strong> to steer</p>
+            <button id="startButton" class="game-button">START GAME</button>
+        </div>
+    </div>
+
+    <div id="gameOverScreen" class="overlay hidden">
+        <div class="overlay-content">
+            <h1>GAME OVER</h1>
+            <p class="final-score">Score: <span id="finalScore">0</span></p>
+            <button id="restartButton" class="game-button">PLAY AGAIN</button>
+            <a href="../../index.html" class="game-button secondary">BACK TO HOME</a>
+        </div>
+    </div>
+
+    <footer>
+        <a href="../../impressum.html">Impressum</a>
+    </footer>
+
+    <script src="game.js"></script>
+</body>
+</html>
