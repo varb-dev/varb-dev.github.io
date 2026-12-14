@@ -16,24 +16,33 @@ let gameRunning = false;
 let score = 0;
 let speed = 2;
 let speedIncrement = 0.0005;
+let distanceTravelled = 0;
 
-// Player (Arrow)
+// The arrow and blocks use the same world coordinates. Y is height above the road.
 const player = {
     x: 0,
-    y: 0,
     width: 30,
-    height: 40,
-    color: 'rgba(255, 255, 255, 0.9)'
+    depth: 50,
+    height: 8
 };
+const arrowFootprint = [
+    { x: 0, z: player.depth / 2 },
+    { x: -player.width / 2, z: -player.depth / 2 },
+    { x: 0, z: -player.depth / 4 },
+    { x: player.width / 2, z: -player.depth / 2 }
+];
 
 // Blocks Pool
 const blocks = [];
-const maxBlocks = 15;
+const maxBlocks = 24;
 const blockWidth = 60;
 const blockHeight = 60;
 const blockDepth = 60;
-const spawnDistance = 1000;
+const spawnDistance = 1700;
+const spawnSpread = 200;
 const despawnDistance = -100;
+const fogNear = spawnDistance - 600;
+const fogFar = spawnDistance - 300;
 
 // Input
 const keys = {
@@ -41,16 +50,33 @@ const keys = {
     right: false
 };
 
-// 3D Projection Settings
-const fov = 500;
-const vanishingPointY = 0.7; // Match player Y position
+const cameraPitch = 22 * Math.PI / 180;
+const pitchSin = Math.sin(cameraPitch);
+const pitchCos = Math.cos(cameraPitch);
+const cameraZoom = 1.45;
+let camera;
 
 // Initialize Canvas Size
 function resizeCanvas() {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
-    player.x = canvas.width / 2;
-    player.y = canvas.height * 0.7;
+    canvas.width = Math.max(1, canvas.clientWidth);
+    canvas.height = Math.max(1, canvas.clientHeight);
+
+    const scaleAtPlayer = Math.min(1, canvas.width / 430, canvas.height / 500);
+    const focalLength = canvas.height * 0.85;
+    const cameraScale = scaleAtPlayer * cameraZoom;
+    camera = {
+        focalLength,
+        depth: focalLength / cameraScale,
+        // Put the ground below the arrow 81% of the way down the canvas.
+        verticalOffset: canvas.height * 0.31 / cameraScale,
+        playfieldHalfWidth: canvas.width / (2 * scaleAtPlayer)
+    };
+    keepPlayerInBounds();
+}
+
+function keepPlayerInBounds() {
+    const limit = Math.max(0, camera.playfieldHalfWidth - player.width);
+    player.x = Math.max(-limit, Math.min(limit, player.x));
 }
 
 resizeCanvas();
@@ -81,12 +107,31 @@ document.addEventListener('keyup', (e) => {
 startButton.addEventListener('click', startGame);
 restartButton.addEventListener('click', restartGame);
 
-// 3D Projection Function
 function project3D(x, y, z) {
-    const scale = fov / (fov + z);
-    const projX = x * scale + canvas.width / 2;
-    const projY = y * scale + canvas.height * vanishingPointY;
-    return { x: projX, y: projY, scale: scale };
+    const depth = camera.depth + z * pitchCos - y * pitchSin;
+    const vertical = camera.verticalOffset - z * pitchSin - y * pitchCos;
+    const scale = camera.focalLength / depth;
+
+    return {
+        x: canvas.width / 2 + (x - player.x) * scale,
+        y: canvas.height / 2 + vertical * scale
+    };
+}
+
+function drawPolygon(points, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (const point of points.slice(1)) {
+        ctx.lineTo(point.x, point.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+    }
 }
 
 // Block Class
@@ -96,12 +141,9 @@ class Block {
     }
 
     reset() {
-        // Spawn blocks across full width based on canvas size
-        const spawnWidth = canvas.width * 1.5; // 1.5x canvas width for perspective
+        const spawnWidth = camera.playfieldHalfWidth * 3;
         this.x = (Math.random() - 0.5) * spawnWidth;
-        this.y = 0; // Y=0 in 3D space (will project to player level)
-        this.z = spawnDistance + Math.random() * 200;
-        this.active = true;
+        this.z = spawnDistance + Math.random() * spawnSpread;
     }
 
     update() {
@@ -113,181 +155,138 @@ class Block {
     }
 
     draw() {
-        if (this.z <= 0) return;
+        if (this.z >= fogFar) return;
 
-        // Calculate corner positions in 3D space
-        const hw = blockWidth / 2;
-        const hh = blockHeight / 2;
-        const hd = blockDepth / 2;
+        const visibility = Math.min(1, (fogFar - this.z) / (fogFar - fogNear));
+        ctx.save();
+        ctx.globalAlpha = visibility * visibility * (3 - 2 * visibility);
 
-        // Front face corners
-        const frontTL = project3D(this.x - hw, this.y - hh, this.z - hd);
-        const frontTR = project3D(this.x + hw, this.y - hh, this.z - hd);
-        const frontBL = project3D(this.x - hw, this.y + hh, this.z - hd);
-        const frontBR = project3D(this.x + hw, this.y + hh, this.z - hd);
+        const left = this.x - blockWidth / 2;
+        const right = this.x + blockWidth / 2;
+        const near = this.z - blockDepth / 2;
+        const far = this.z + blockDepth / 2;
 
-        // Back face corners
-        const backTL = project3D(this.x - hw, this.y - hh, this.z + hd);
-        const backTR = project3D(this.x + hw, this.y - hh, this.z + hd);
-        const backBL = project3D(this.x - hw, this.y + hh, this.z + hd);
-        const backBR = project3D(this.x + hw, this.y + hh, this.z + hd);
+        const topNearLeft = project3D(left, blockHeight, near);
+        const topNearRight = project3D(right, blockHeight, near);
+        const topFarLeft = project3D(left, blockHeight, far);
+        const topFarRight = project3D(right, blockHeight, far);
+        const baseNearLeft = project3D(left, 0, near);
+        const baseNearRight = project3D(right, 0, near);
 
-        // Calculate brightness based on distance
-        const brightness = Math.max(0.3, 1 - this.z / spawnDistance);
-        const alpha = Math.max(0.4, 1 - this.z / spawnDistance);
+        const light = 1 - Math.max(0, this.z / fogFar);
+        const outline = `rgba(225, 219, 255, ${0.18 + light * 0.32})`;
 
-        // Draw back face (darker)
-        ctx.fillStyle = `rgba(100, 100, 150, ${alpha * 0.6})`;
-        ctx.beginPath();
-        ctx.moveTo(backTL.x, backTL.y);
-        ctx.lineTo(backTR.x, backTR.y);
-        ctx.lineTo(backBR.x, backBR.y);
-        ctx.lineTo(backBL.x, backBL.y);
-        ctx.closePath();
-        ctx.fill();
-
-        // Draw top face
-        ctx.fillStyle = `rgba(${brightness * 150}, ${brightness * 150}, ${brightness * 200}, ${alpha * 0.7})`;
-        ctx.beginPath();
-        ctx.moveTo(backTL.x, backTL.y);
-        ctx.lineTo(backTR.x, backTR.y);
-        ctx.lineTo(frontTR.x, frontTR.y);
-        ctx.lineTo(frontTL.x, frontTL.y);
-        ctx.closePath();
-        ctx.fill();
-
-        // Draw left face
-        ctx.fillStyle = `rgba(${brightness * 120}, ${brightness * 120}, ${brightness * 180}, ${alpha * 0.8})`;
-        ctx.beginPath();
-        ctx.moveTo(backTL.x, backTL.y);
-        ctx.lineTo(frontTL.x, frontTL.y);
-        ctx.lineTo(frontBL.x, frontBL.y);
-        ctx.lineTo(backBL.x, backBL.y);
-        ctx.closePath();
-        ctx.fill();
-
-        // Draw right face
-        ctx.fillStyle = `rgba(${brightness * 120}, ${brightness * 120}, ${brightness * 180}, ${alpha * 0.8})`;
-        ctx.beginPath();
-        ctx.moveTo(backTR.x, backTR.y);
-        ctx.lineTo(frontTR.x, frontTR.y);
-        ctx.lineTo(frontBR.x, frontBR.y);
-        ctx.lineTo(backBR.x, backBR.y);
-        ctx.closePath();
-        ctx.fill();
-
-        // Draw front face (brightest)
-        ctx.fillStyle = `rgba(${brightness * 180}, ${brightness * 180}, ${brightness * 255}, ${alpha})`;
-        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.8})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(frontTL.x, frontTL.y);
-        ctx.lineTo(frontTR.x, frontTR.y);
-        ctx.lineTo(frontBR.x, frontBR.y);
-        ctx.lineTo(frontBL.x, frontBL.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        drawPolygon(
+            [topFarLeft, topFarRight, topNearRight, topNearLeft],
+            `hsl(250, 58%, ${40 + light * 30}%)`, outline
+        );
+        if (left > player.x) {
+            drawPolygon(
+                [topFarLeft, topNearLeft, baseNearLeft, project3D(left, 0, far)],
+                `hsl(251, 43%, ${29 + light * 20}%)`, outline
+            );
+        } else if (right < player.x) {
+            drawPolygon(
+                [topFarRight, topNearRight, baseNearRight, project3D(right, 0, far)],
+                `hsl(251, 43%, ${29 + light * 20}%)`, outline
+            );
+        }
+        drawPolygon(
+            [topNearLeft, topNearRight, baseNearRight, baseNearLeft],
+            `hsl(250, 47%, ${33 + light * 23}%)`, outline
+        );
+        ctx.restore();
     }
 
-    // 2D collision detection (simplified for performance)
-    checkCollision(playerX, playerY, playerWidth, playerHeight) {
-        if (this.z > 50 || this.z < -50) return false;
+    checkCollision() {
+        const overlapZ = Math.max(this.z - blockDepth / 2, -player.depth / 2);
+        if (overlapZ > player.depth / 2 || this.z + blockDepth / 2 < -player.depth / 2) {
+            return false;
+        }
 
-        const projected = project3D(this.x, this.y, this.z);
-        const blockScreenWidth = blockWidth * projected.scale;
-        const blockScreenHeight = blockHeight * projected.scale;
-
-        const blockLeft = projected.x - blockScreenWidth / 2;
-        const blockRight = projected.x + blockScreenWidth / 2;
-        const blockTop = projected.y - blockScreenHeight / 2;
-        const blockBottom = projected.y + blockScreenHeight / 2;
-
-        const playerLeft = playerX - playerWidth / 2;
-        const playerRight = playerX + playerWidth / 2;
-        const playerTop = playerY - playerHeight / 2;
-        const playerBottom = playerY + playerHeight / 2;
-
-        return !(blockRight < playerLeft ||
-                 blockLeft > playerRight ||
-                 blockBottom < playerTop ||
-                 blockTop > playerBottom);
+        // The arrow is widest at the rear of the overlap, and a block spans its tail notch.
+        const arrowHalfWidth = (player.depth / 2 - overlapZ) * player.width / (2 * player.depth);
+        return Math.abs(this.x - player.x) <= blockWidth / 2 + arrowHalfWidth;
     }
 }
 
 // Initialize Blocks
 function initBlocks() {
     blocks.length = 0;
+    const spacing = (spawnDistance + spawnSpread - fogFar) / maxBlocks;
     for (let i = 0; i < maxBlocks; i++) {
         const block = new Block();
-        block.z = spawnDistance * 0.6 + (i * (spawnDistance * 0.4 / maxBlocks));
+        block.z = fogFar + i * spacing;
         blocks.push(block);
     }
 }
 
-// Draw Player Arrow (Navigation Style)
 function drawPlayer() {
-    ctx.save();
-    ctx.translate(player.x, player.y);
+    const base = arrowFootprint.map(({ x, z }) => project3D(player.x + x, 0, z));
+    const top = arrowFootprint.map(({ x, z }) => project3D(player.x + x, player.height, z));
+    const shadow = arrowFootprint.map(({ x, z }) => project3D(player.x + x + 3, 0, z - 5));
+    drawPolygon(shadow, 'rgba(15, 10, 40, 0.45)');
 
-    // Draw arrow shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-    ctx.beginPath();
-    ctx.moveTo(0, -player.height / 2 + 3);
-    ctx.lineTo(-player.width / 2 + 3, player.height / 2 + 3);
-    ctx.lineTo(0, player.height / 4 + 3);
-    ctx.lineTo(player.width / 2 + 3, player.height / 2 + 3);
-    ctx.closePath();
-    ctx.fill();
-
-    // Draw arrow outline
-    ctx.strokeStyle = 'rgba(255, 255, 255, 1)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -player.height / 2);
-    ctx.lineTo(-player.width / 2, player.height / 2);
-    ctx.lineTo(0, player.height / 4);
-    ctx.lineTo(player.width / 2, player.height / 2);
-    ctx.closePath();
-    ctx.stroke();
-
-    // Draw arrow fill
-    ctx.fillStyle = player.color;
-    ctx.fill();
-
-    ctx.restore();
+    for (let i = 0; i < top.length; i++) {
+        const next = (i + 1) % top.length;
+        const from = top[i];
+        const to = top[next];
+        const bottom = base[next];
+        // The projected winding identifies the walls that face the camera.
+        const winding = (to.x - from.x) * (bottom.y - to.y) -
+                        (to.y - from.y) * (bottom.x - to.x);
+        if (winding > 0) {
+            drawPolygon([from, to, bottom, base[i]], '#9a91d4');
+        }
+    }
+    drawPolygon(top, '#f4f0ff', '#ffffff');
 }
 
-// Draw Road Lines for Visual Feedback
 function drawRoad() {
-    const lineCount = 10;
-    const lineWidth = 4;
-    const lineSpacing = spawnDistance / lineCount;
-    const roadWidth = canvas.width * 0.6; // Dynamic road width
+    const halfWidth = camera.playfieldHalfWidth * 1.5 + blockWidth / 2;
+    const near = -camera.depth * 0.35;
+    const far = camera.depth * 5;
+    const vanishingPoint = {
+        x: canvas.width / 2,
+        y: canvas.height / 2 - camera.focalLength * Math.tan(cameraPitch)
+    };
+    const surface = ctx.createLinearGradient(0, vanishingPoint.y, 0, canvas.height);
+    surface.addColorStop(0, 'rgba(166, 149, 255, 0)');
+    surface.addColorStop(0.25, 'rgba(166, 149, 255, 0.07)');
+    surface.addColorStop(1, 'rgba(16, 11, 42, 0.4)');
+    const markings = ctx.createLinearGradient(0, vanishingPoint.y, 0, canvas.height);
+    markings.addColorStop(0.07, 'rgba(224, 214, 255, 0)');
+    markings.addColorStop(0.38, 'rgba(224, 214, 255, 0.25)');
+    drawPolygon([
+        vanishingPoint,
+        project3D(halfWidth, 0, near), project3D(-halfWidth, 0, near)
+    ], surface, markings);
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.lineWidth = lineWidth;
-
-    for (let i = 0; i < lineCount; i++) {
-        const z = (i * lineSpacing - (score * speed * 0.5) % lineSpacing) + 100;
-        if (z <= 0) continue;
-
-        const leftStart = project3D(-roadWidth, 0, z);
-        const leftEnd = project3D(-roadWidth, 0, z - lineSpacing * 0.5);
-
-        const rightStart = project3D(roadWidth, 0, z);
-        const rightEnd = project3D(roadWidth, 0, z - lineSpacing * 0.5);
-
-        ctx.beginPath();
-        ctx.moveTo(leftStart.x, leftStart.y);
-        ctx.lineTo(leftEnd.x, leftEnd.y);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(rightStart.x, rightStart.y);
-        ctx.lineTo(rightEnd.x, rightEnd.y);
-        ctx.stroke();
+    const dashSpacing = 120;
+    const dashOffset = distanceTravelled % dashSpacing;
+    for (const x of [-halfWidth / 3, halfWidth / 3]) {
+        for (let z = near - dashOffset; z < far; z += dashSpacing) {
+            drawPolygon([
+                project3D(x - 2, 0, z + 50), project3D(x + 2, 0, z + 50),
+                project3D(x + 2, 0, z), project3D(x - 2, 0, z)
+            ], markings);
+        }
     }
+}
+
+function drawFog() {
+    const top = canvas.height * 0.08;
+    const bottom = project3D(0, 0, fogNear).y;
+    const spawnCenter = spawnDistance + spawnSpread / 2;
+    const peak = (project3D(0, 0, spawnCenter).y - top) / (bottom - top);
+    const haze = ctx.createLinearGradient(0, top, 0, bottom);
+    haze.addColorStop(0, 'rgba(151, 129, 210, 0)');
+    haze.addColorStop(peak / 2, 'rgba(151, 129, 210, 0.13)');
+    haze.addColorStop(peak, 'rgba(151, 129, 210, 0.38)');
+    haze.addColorStop((peak + 1) / 2, 'rgba(151, 129, 210, 0.18)');
+    haze.addColorStop(1, 'rgba(151, 129, 210, 0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, top, canvas.width, bottom - top);
 }
 
 // Update Game
@@ -303,16 +302,15 @@ function update() {
         player.x += moveSpeed;
     }
 
-    // Keep player in bounds
-    const maxX = canvas.width - player.width;
-    player.x = Math.max(player.width, Math.min(maxX, player.x));
+    keepPlayerInBounds();
 
     // Update blocks
     blocks.forEach(block => block.update());
+    distanceTravelled += speed;
 
     // Check collisions
     for (let block of blocks) {
-        if (block.checkCollision(player.x, player.y, player.width, player.height)) {
+        if (block.checkCollision()) {
             gameOver();
             return;
         }
@@ -333,17 +331,22 @@ function render() {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw road lines
+    ctx.lineWidth = 1;
+    ctx.lineJoin = 'round';
     drawRoad();
+    drawFog();
 
-    // Sort blocks by Z depth (far to near)
+    // Draw in depth order so a passing block can move in front of the arrow.
     blocks.sort((a, b) => b.z - a.z);
-
-    // Draw blocks
-    blocks.forEach(block => block.draw());
-
-    // Draw player
+    const foregroundStart = blocks.findIndex(block => block.z < 0);
+    const distantCount = foregroundStart === -1 ? blocks.length : foregroundStart;
+    for (let i = 0; i < distantCount; i++) {
+        blocks[i].draw();
+    }
     drawPlayer();
+    for (let i = distantCount; i < blocks.length; i++) {
+        blocks[i].draw();
+    }
 }
 
 // Game Loop
@@ -357,7 +360,8 @@ function gameLoop() {
 function startGame() {
     score = 0;
     speed = 2;
-    player.x = canvas.width / 2;
+    distanceTravelled = 0;
+    player.x = 0;
     gameRunning = true;
 
     initBlocks();
