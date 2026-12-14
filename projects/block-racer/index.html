@@ -21,9 +21,10 @@
 
     <canvas id="gameCanvas"></canvas>
 
-    <div id="scoreDisplay" class="score-display">
+    <button id="scoreDisplay" class="score-display" type="button" aria-pressed="true" aria-describedby="scoreFogHint" hidden>
         Score: <span id="score">0</span>
-    </div>
+    </button>
+    <span id="scoreFogHint" hidden>Toggle fog</span>
 
     <div id="startScreen" class="overlay">
         <div class="overlay-content">

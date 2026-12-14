@@ -102,10 +102,12 @@ footer a:hover {
 
 /* Score Display */
 .score-display {
+    appearance: none;
     position: fixed;
     top: 90px;
     right: 2rem;
     color: white;
+    font-family: inherit;
     font-size: 24px;
     font-weight: bold;
     background: rgba(255, 255, 255, 0.08);
