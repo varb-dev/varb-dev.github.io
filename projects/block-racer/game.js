@@ -45,14 +45,12 @@ const arrowFootprint = [
 // Block Stream
 const blocks = [];
 let nextBlockZ;
-const blockWidth = 60;
-const blockHeight = 60;
-const blockDepth = 60;
-const passDistance = (player.depth + blockDepth) / 2;
+const blockSize = 90;
+const passDistance = (player.depth + blockSize) / 2;
 const spawnDistance = 5000;
 const firstBlockDistance = 480;
-const minBlockSpacing = blockDepth + 30;
-const maxBlockSpacing = blockDepth + 90;
+const minBlockSpacing = 90;
+const maxBlockSpacing = 150;
 const despawnDistance = -100;
 const fogNear = spawnDistance - 600;
 const fogFar = spawnDistance - 300;
@@ -86,7 +84,7 @@ function resizeCanvas() {
         verticalOffset: canvas.height * 0.31 / cameraScale,
         horizonY: canvas.height / 2 - focalLength * pitchSin / pitchCos,
         playfieldHalfWidth,
-        spawnAreaHalfWidth: playfieldHalfWidth * 1.5 + blockWidth / 2
+        spawnAreaHalfWidth: playfieldHalfWidth * 1.5 + blockSize / 2
     };
     keepPlayerInBounds();
     previousPlayerX = player.x;
@@ -167,7 +165,7 @@ function drawPolygon(points, fill, stroke) {
 // Block Class
 class Block {
     constructor(trackZ) {
-        const spawnHalfWidth = camera.spawnAreaHalfWidth - blockWidth / 2;
+        const spawnHalfWidth = camera.spawnAreaHalfWidth - blockSize / 2;
         this.x = (Math.random() * 2 - 1) * spawnHalfWidth;
         this.trackZ = trackZ;
     }
@@ -181,15 +179,15 @@ class Block {
             ctx.globalAlpha = visibility * visibility * (3 - 2 * visibility);
         }
 
-        const left = this.x - blockWidth / 2;
-        const right = this.x + blockWidth / 2;
-        const near = z - blockDepth / 2;
-        const far = z + blockDepth / 2;
+        const left = this.x - blockSize / 2;
+        const right = this.x + blockSize / 2;
+        const near = z - blockSize / 2;
+        const far = z + blockSize / 2;
 
-        const topNearLeft = project3D(left, blockHeight, near);
-        const topNearRight = project3D(right, blockHeight, near);
-        const topFarLeft = project3D(left, blockHeight, far);
-        const topFarRight = project3D(right, blockHeight, far);
+        const topNearLeft = project3D(left, blockSize, near);
+        const topNearRight = project3D(right, blockSize, near);
+        const topFarLeft = project3D(left, blockSize, far);
+        const topFarRight = project3D(right, blockSize, far);
         const baseNearLeft = project3D(left, 0, near);
         const baseNearRight = project3D(right, 0, near);
 
@@ -220,7 +218,7 @@ class Block {
 
     collisionDistanceFrom(startDistance) {
         const arrowHalfWidth = player.width / 2;
-        const lateralGap = Math.max(0, Math.abs(this.x - player.x) - blockWidth / 2);
+        const lateralGap = Math.max(0, Math.abs(this.x - player.x) - blockSize / 2);
         if (lateralGap > arrowHalfWidth || this.trackZ - startDistance < -passDistance) {
             return Infinity;
         }
