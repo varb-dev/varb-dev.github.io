@@ -25,7 +25,7 @@ const maxFrameDelta = 250;
 let previousFrameTime = null;
 let accumulator = 0;
 
-const baseForwardSpeed = 8;
+const baseForwardSpeed = 10;
 const speedGrowthScore = 175;
 const playfieldHalfWidth = 1920 / 2;
 
@@ -97,6 +97,10 @@ window.addEventListener('resize', resizeCanvas);
 
 // Input Handlers
 document.addEventListener('keydown', (e) => {
+    if (e.key === ' ' && !gameOverScreen.hidden) {
+        e.preventDefault();
+        if (!e.repeat) restartGame();
+    }
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
         keys.left = true;
         e.preventDefault();
