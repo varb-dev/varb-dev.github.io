@@ -27,6 +27,7 @@ let accumulator = 0;
 
 const baseForwardSpeed = 8;
 const speedGrowthScore = 175;
+const playfieldHalfWidth = 1920 / 2;
 
 // The arrow and blocks use the same world coordinates. Y is height above the road.
 const player = {
@@ -46,6 +47,8 @@ const arrowFootprint = [
 const blocks = [];
 let nextBlockZ;
 const blockSize = 90;
+const spawnHalfWidth = playfieldHalfWidth * 1.5;
+const roadHalfWidth = spawnHalfWidth + blockSize / 2;
 const passDistance = (player.depth + blockSize) / 2;
 const spawnDistance = 5000;
 const firstBlockDistance = 480;
@@ -73,25 +76,19 @@ function resizeCanvas() {
     canvas.width = Math.max(1, canvas.clientWidth);
     canvas.height = Math.max(1, canvas.clientHeight);
 
-    const scaleAtPlayer = Math.min(1, canvas.width / 430, canvas.height / 500);
     const focalLength = canvas.height * 0.85;
-    const cameraScale = scaleAtPlayer * cameraZoom;
-    const playfieldHalfWidth = canvas.width / (2 * scaleAtPlayer);
+    const cameraScale = Math.min(1, canvas.height / 500) * cameraZoom;
     camera = {
         focalLength,
         depth: focalLength / cameraScale,
         // Put the ground below the arrow 81% of the way down the canvas.
         verticalOffset: canvas.height * 0.31 / cameraScale,
-        horizonY: canvas.height / 2 - focalLength * pitchSin / pitchCos,
-        playfieldHalfWidth,
-        spawnAreaHalfWidth: playfieldHalfWidth * 1.5 + blockSize / 2
+        horizonY: canvas.height / 2 - focalLength * pitchSin / pitchCos
     };
-    keepPlayerInBounds();
-    previousPlayerX = player.x;
 }
 
 function keepPlayerInBounds() {
-    const limit = Math.max(0, camera.playfieldHalfWidth - player.width);
+    const limit = playfieldHalfWidth - player.width;
     player.x = Math.max(-limit, Math.min(limit, player.x));
 }
 
@@ -165,7 +162,6 @@ function drawPolygon(points, fill, stroke) {
 // Block Class
 class Block {
     constructor(trackZ) {
-        const spawnHalfWidth = camera.spawnAreaHalfWidth - blockSize / 2;
         this.x = (Math.random() * 2 - 1) * spawnHalfWidth;
         this.trackZ = trackZ;
     }
@@ -265,7 +261,6 @@ function drawPlayer() {
 }
 
 function drawRoad(renderDistance) {
-    const halfWidth = camera.spawnAreaHalfWidth;
     const near = -camera.depth * 0.35;
     const far = camera.depth * 5;
     const vanishingPoint = {
@@ -281,12 +276,12 @@ function drawRoad(renderDistance) {
     markings.addColorStop(0.38, 'rgba(224, 214, 255, 0.25)');
     drawPolygon([
         vanishingPoint,
-        project3D(halfWidth, 0, near), project3D(-halfWidth, 0, near)
+        project3D(roadHalfWidth, 0, near), project3D(-roadHalfWidth, 0, near)
     ], surface, markings);
 
     const dashSpacing = 120;
     const dashOffset = renderDistance % dashSpacing;
-    for (const x of [-halfWidth / 3, halfWidth / 3]) {
+    for (const x of [-roadHalfWidth / 3, roadHalfWidth / 3]) {
         for (let z = near - dashOffset; z < far; z += dashSpacing) {
             drawPolygon([
                 project3D(x - 2, 0, z + 50), project3D(x + 2, 0, z + 50),
@@ -297,9 +292,8 @@ function drawRoad(renderDistance) {
 }
 
 function drawFog() {
-    const halfWidth = camera.spawnAreaHalfWidth;
-    const nearLeft = project3D(-halfWidth, 0, fogNear);
-    const nearRight = project3D(halfWidth, 0, fogNear);
+    const nearLeft = project3D(-roadHalfWidth, 0, fogNear);
+    const nearRight = project3D(roadHalfWidth, 0, fogNear);
     const top = camera.horizonY;
     const bottom = nearLeft.y;
     const peak = (project3D(0, 0, spawnDistance).y - top) / (bottom - top);
