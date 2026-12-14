@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" fill="none">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#584080" stop-opacity=".45"/><stop offset="1" stop-color="#211a36" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c4b5fd" opacity=".1"/></pattern>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#393049"/><stop offset="1" stop-color="#262035"/></linearGradient>
+  </defs>
+  <path fill="#1b172a" d="M0 0h960v600H0z"/>
+  <ellipse cx="480" cy="270" rx="480" ry="340" fill="url(#glow)"/>
+  <path fill="url(#dots)" d="M0 0h960v600H0z"/>
+  <g transform="translate(150 140) rotate(-5 125 145)">
+    <rect width="250" height="290" rx="18" fill="url(#card)" stroke="#635374"/>
+    <path d="M38 47h22m-22 8h16" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>
+    <text x="38" y="110" fill="#f5f3ff" font-family="Arial,sans-serif" font-size="38" font-weight="700">DKB</text>
+    <text x="40" y="139" fill="#b4adc8" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">TAGESGELD</text>
+    <path d="M40 178h170m-170 19h120m-120 19h150" stroke="#6d6080" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <rect x="38" y="242" width="49" height="23" rx="5" fill="#c4b5fd" fill-opacity=".12"/>
+    <text x="49" y="258" fill="#c4b5fd" font-family="monospace" font-size="12">CSV</text>
+  </g>
+  <path d="M438 292h85m-18-18 18 18-18 18" stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(560 140) rotate(5 125 145)">
+    <rect width="250" height="290" rx="18" fill="url(#card)" stroke="#8a739f"/>
+    <circle cx="49" cy="49" r="13" stroke="#9ce1c4" stroke-width="1.5"/>
+    <path d="m43 49 4 4 8-8" stroke="#9ce1c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="38" y="110" fill="#f5f3ff" font-family="Arial,sans-serif" font-size="33" font-weight="700">Parqet</text>
+    <text x="40" y="139" fill="#b4adc8" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">CASH IMPORT</text>
+    <path d="M40 178h170m-170 19h120m-120 19h150" stroke="#6d6080" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <rect x="38" y="242" width="49" height="23" rx="5" fill="#9ce1c4" fill-opacity=".12"/>
+    <text x="49" y="258" fill="#9ce1c4" font-family="monospace" font-size="12">CSV</text>
+  </g>
+  <rect x="355" y="491" width="250" height="34" rx="17" fill="#9ce1c4" fill-opacity=".06" stroke="#9ce1c4" stroke-opacity=".2"/>
+  <circle cx="380" cy="508" r="3.5" fill="#9ce1c4"/>
+  <text x="396" y="513" fill="#9ce1c4" font-family="Arial,sans-serif" font-size="12" letter-spacing=".4">100% local. Just your browser.</text>
+</svg>

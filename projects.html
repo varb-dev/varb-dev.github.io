@@ -3,43 +3,204 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="logo/varb-favicon.svg" type="image/svg+xml">
+    <meta name="description" content="Explore the VARB.DEV collection: browser games, interactive experiments, and practical tools. Find your next project to play with.">
+    <meta name="theme-color" content="#483d8b">
+    <link rel="icon" href="data/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="projects.css">
+    <script src="particles.js" defer></script>
+    <script src="projects.js" defer></script>
     <title>Projects - VARB.DEV</title>
 </head>
-<body>
-    <nav>
+<body class="projects-page">
+    <canvas id="particleCanvas" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#project-gallery">Skip to projects</a>
+    <nav aria-label="Main navigation">
         <a href="index.html" class="logo-link">
-            <img src="logo/varb-logo.svg" alt="VARB Logo">
+            <img src="data/logo.svg" alt="VARB Logo">
         </a>
         <ul class="nav-links">
             <li><a href="index.html">Home</a></li>
-            <li><a href="projects.html">Projects</a></li>
+            <li><a href="projects.html" aria-current="page">Projects</a></li>
             <li><a href="about.html">About</a></li>
         </ul>
     </nav>
 
-    <main class="projects-main">
-        <div class="content">
-            <h1 class="projects-title">Projects</h1>
+    <main class="projects-main" id="main">
+        <div class="gallery-container">
+            <header class="gallery-intro">
+                <div>
+                    <p class="eyebrow">The VARB.DEV workshop</p>
+                    <h1>Projects to<br><span>play &amp; explore.</span></h1>
+                </div>
+                <div class="gallery-lead">
+                    <p>Browser games, curious experiments, and tools for everyday life. A collection of things I build, ready for you to try.</p>
+                    <span class="collection-note"><span aria-hidden="true"></span> A little curiosity goes a long way.</span>
+                </div>
+            </header>
 
-            <div class="project">
-                <h2>Office Policy Checker</h2>
-                <p>This Extension displays an overlay when the last month in the e-days time sheet is opened. The overlay contains information about worked hours in the office and home office and calculates the percentage of worked hours in home office.</p>
-                <a href="browser_extension/office_policy_checker/d9bd0888b8ec4ff1b1be-1.7.0.xpi" class="firefox-button">Add to Firefox</a>
-            </div>
+            <section aria-label="Project collection">
+                <div class="gallery-toolbar" id="gallery-controls" hidden>
+                    <div class="project-filters" role="group" aria-label="Filter projects by category">
+                        <button type="button" class="filter-button" data-filter="all" aria-pressed="true">All projects <span aria-hidden="true">7</span></button>
+                        <button type="button" class="filter-button" data-filter="game" aria-pressed="false">Games <span aria-hidden="true">2</span></button>
+                        <button type="button" class="filter-button" data-filter="experiment" aria-pressed="false">Experiments <span aria-hidden="true">1</span></button>
+                        <button type="button" class="filter-button" data-filter="tool" aria-pressed="false">Tools <span aria-hidden="true">4</span></button>
+                    </div>
+                    <div class="project-search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                        <label class="gallery-sr-only" for="project-search">Search projects</label>
+                        <input type="search" id="project-search" placeholder="Find a project…" autocomplete="off">
+                    </div>
+                </div>
 
-            <div class="project">
-                <h2>Countdown</h2>
-                <p>A countdown to midnight on 19 November in New Zealand.</p>
-                <a href="countdown/" class="firefox-button">Open Countdown</a>
-            </div>
+                <div class="gallery-caption">
+                    <p id="project-count" role="status" aria-live="polite" aria-atomic="true">7 projects to explore</p>
+                    <span>Built with curiosity. Shared here.</span>
+                </div>
 
-            <div class="project">
-                <h2>Eurojackpot Simulator</h2>
-                <p>Pick your lottery numbers and check when they would have won in the Eurojackpot draw history. Filter the results by prize tier.</p>
-                <a href="projects/lottery/" class="firefox-button">Open Simulator</a>
-            </div>
+                <div class="project-grid" id="project-gallery" tabindex="-1">
+                    <article class="project-card" data-category="experiment" aria-labelledby="planets-title">
+                        <a class="project-cover" href="projects/planets/" tabindex="-1" aria-hidden="true">
+                            <img src="data/projects/planets.jpg" alt="" width="960" height="600" fetchpriority="high">
+                            <span class="cover-category">Experiment</span>
+                            <span class="cover-arrow">↗</span>
+                        </a>
+                        <div class="project-details">
+                            <p class="project-number">01 / A little space to experiment</p>
+                            <h2 id="planets-title"><a href="projects/planets/">Planets</a></h2>
+                            <p class="project-pitch">A solar system you can play with.</p>
+                            <p class="project-description">Three planets, one sun, and a little gravity. Grab a planet, move it somewhere new, and watch its orbit settle into motion against a field of stars.</p>
+                            <ul class="project-facts" aria-label="Project highlights"><li><strong>3</strong> orbiting planets</li><li><strong>Drag</strong> to change an orbit</li></ul>
+                            <div class="project-bottom">
+                                <ul class="project-stack" aria-label="Built with"><li>JavaScript</li><li>Canvas</li></ul>
+                                <a class="project-action" href="projects/planets/" aria-label="Explore Planets">Explore <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-category="game" aria-labelledby="racer-title">
+                        <a class="project-cover" href="projects/block-racer/" tabindex="-1" aria-hidden="true">
+                            <img src="data/projects/block-racer.jpg" alt="" width="960" height="600">
+                            <span class="cover-category">Game</span>
+                            <span class="cover-arrow">↗</span>
+                        </a>
+                        <div class="project-details">
+                            <p class="project-number">02 / Just one more run</p>
+                            <h2 id="racer-title"><a href="projects/block-racer/">Block Racer</a></h2>
+                            <p class="project-pitch">How long can you dodge the next block?</p>
+                            <p class="project-description">Steer through a stream of blocks on a road that keeps getting faster. A simple browser arcade game about quick reactions, narrow escapes, and beating your last score.</p>
+                            <ul class="project-facts" aria-label="Project highlights"><li><strong>← →</strong> or A / D to steer</li><li><strong>Endless</strong> racing</li></ul>
+                            <div class="project-bottom">
+                                <ul class="project-stack" aria-label="Built with"><li>JavaScript</li><li>Canvas</li></ul>
+                                <a class="project-action" href="projects/block-racer/" aria-label="Play Block Racer">Play now <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-category="tool" aria-labelledby="lottery-title">
+                        <a class="project-cover" href="projects/lottery/" tabindex="-1" aria-hidden="true">
+                            <img src="data/projects/eurojackpot.jpg" alt="" width="960" height="600">
+                            <span class="cover-category">Tool</span>
+                            <span class="cover-arrow">↗</span>
+                        </a>
+                        <div class="project-details">
+                            <p class="project-number">03 / What if you’d picked those numbers?</p>
+                            <h2 id="lottery-title"><a href="projects/lottery/">Eurojackpot Simulator</a></h2>
+                            <p class="project-pitch">Your lucky numbers, put to the test.</p>
+                            <p class="project-description">Pick a ticket and see when it would have won in the Eurojackpot draw history. Explore the matching draws, sort your results, and filter by prize tier.</p>
+                            <ul class="project-facts" aria-label="Project highlights"><li><strong>5 + 2</strong> numbers per ticket</li><li><strong>12</strong> prize tiers</li></ul>
+                            <div class="project-bottom">
+                                <ul class="project-stack" aria-label="Built with"><li>JavaScript</li><li>Historical data</li></ul>
+                                <a class="project-action" href="projects/lottery/" aria-label="Try the Eurojackpot Simulator">Try it <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-category="tool" aria-labelledby="countdown-title">
+                        <a class="project-cover" href="countdown/" tabindex="-1" aria-hidden="true">
+                            <img src="data/projects/countdown.jpg" alt="" width="960" height="600" loading="lazy">
+                            <span class="cover-category">Tool</span>
+                            <span class="cover-arrow">↗</span>
+                        </a>
+                        <div class="project-details">
+                            <p class="project-number">04 / The waiting is part of it</p>
+                            <h2 id="countdown-title"><a href="countdown/">Countdown</a></h2>
+                            <p class="project-pitch">Every second brings it a little closer.</p>
+                            <p class="project-description">A full-screen countdown to midnight on 19 November 2026 in New Zealand. Days, hours, minutes, and seconds over cinematic artwork, with a layout that adapts to your screen.</p>
+                            <ul class="project-facts" aria-label="Project highlights"><li><strong>19 Nov</strong> 2026</li><li><strong>NZDT</strong> New Zealand time</li></ul>
+                            <div class="project-bottom">
+                                <ul class="project-stack" aria-label="Built with"><li>JavaScript</li><li>CSS</li></ul>
+                                <a class="project-action" href="countdown/" aria-label="Open Countdown">Take a look <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-category="game" aria-labelledby="snake-title">
+                        <a class="project-cover" href="projects/snake/" tabindex="-1" aria-hidden="true">
+                            <img src="data/projects/snake.jpg" alt="" width="960" height="600" loading="lazy">
+                            <span class="cover-category">Game</span>
+                            <span class="cover-arrow">↗</span>
+                        </a>
+                        <div class="project-details">
+                            <p class="project-number">05 / An old favourite, a fresh start</p>
+                            <h2 id="snake-title"><a href="projects/snake/">Snake</a></h2>
+                            <p class="project-pitch">A classic. Still hard to put down.</p>
+                            <p class="project-description">Collect food, grow your snake, and leave yourself room for the next turn. The familiar arcade challenge in a clean, minimal style, ready for a quick break in your browser.</p>
+                            <ul class="project-facts" aria-label="Project highlights"><li><strong>W A S D</strong> to move</li><li><strong>20 × 20</strong> playing field</li></ul>
+                            <div class="project-bottom">
+                                <ul class="project-stack" aria-label="Built with"><li>JavaScript</li><li>Canvas</li></ul>
+                                <a class="project-action" href="projects/snake/" aria-label="Play Snake">Play now <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-category="tool" aria-labelledby="office-title">
+                        <a class="project-cover" href="browser_extension/office_policy_checker/d9bd0888b8ec4ff1b1be-1.7.1.xpi" tabindex="-1" aria-hidden="true">
+                            <img src="data/projects/office-policy.svg" alt="" width="960" height="600" loading="lazy">
+                            <span class="cover-category">Firefox extension</span>
+                            <span class="cover-arrow">↓</span>
+                        </a>
+                        <div class="project-details">
+                            <p class="project-number">06 / Less counting, more clarity</p>
+                            <h2 id="office-title"><a href="browser_extension/office_policy_checker/d9bd0888b8ec4ff1b1be-1.7.1.xpi">Office Policy Checker</a></h2>
+                            <p class="project-pitch">Your office balance, at a glance.</p>
+                            <p class="project-description">An overlay for the Retarus e-days timesheet that adds up your office and home office hours. See your home office percentage and monthly progress without doing the maths yourself.</p>
+                            <ul class="project-facts" aria-label="Project highlights"><li><strong>e-days</strong> integration</li><li><strong>1.7.0</strong> current version</li></ul>
+                            <div class="project-bottom">
+                                <ul class="project-stack" aria-label="Built with"><li>JavaScript</li><li>WebExtension</li></ul>
+                                <a class="project-action" href="browser_extension/office_policy_checker/d9bd0888b8ec4ff1b1be-1.7.1.xpi" aria-label="Add Office Policy Checker to Firefox">Add to Firefox <span aria-hidden="true">↓</span></a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="project-card" data-category="tool" aria-labelledby="dkb-parqet-title">
+                        <a class="project-cover" href="projects/dkb_tagesgeld_to_parqet/" tabindex="-1" aria-hidden="true">
+                            <img src="data/projects/dkb-parqet.svg" alt="" width="960" height="600" loading="lazy">
+                            <span class="cover-category">Tool</span>
+                            <span class="cover-arrow">↗</span>
+                        </a>
+                        <div class="project-details">
+                            <p class="project-number">07 / A little less manual work</p>
+                            <h2 id="dkb-parqet-title"><a href="projects/dkb_tagesgeld_to_parqet/">DKB → Parqet</a></h2>
+                            <p class="project-pitch">Your savings, ready for Parqet.</p>
+                            <p class="project-description">Drop a DKB Tagesgeld statement, paste your Parqet Holding ID, and download an import-ready CSV. Your financial data stays on your device.</p>
+                            <ul class="project-facts" aria-label="Project highlights"><li><strong>100%</strong> local processing</li><li><strong>CSV</strong> drag &amp; drop</li></ul>
+                            <div class="project-bottom">
+                                <ul class="project-stack" aria-label="Built with"><li>JavaScript</li><li>Browser File API</li></ul>
+                                <a class="project-action" href="projects/dkb_tagesgeld_to_parqet/" aria-label="Open DKB to Parqet converter">Convert CSV <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="gallery-empty" id="gallery-empty" hidden>
+                    <h2>No projects found.</h2>
+                    <p>Try a different search or explore the whole collection.</p>
+                    <button type="button" id="reset-filters">Show all projects <span aria-hidden="true">↗</span></button>
+                </div>
+            </section>
+
+            <div class="gallery-end"><span aria-hidden="true">✳</span><p>There’s always another idea in the works.</p></div>
         </div>
     </main>
 
