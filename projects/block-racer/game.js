@@ -94,7 +94,7 @@ function resizeCanvas() {
 }
 
 function keepPlayerInBounds() {
-    const limit = playfieldHalfWidth - player.width;
+    const limit = roadHalfWidth - player.width / 2;
     player.x = Math.max(-limit, Math.min(limit, player.x));
 }
 
