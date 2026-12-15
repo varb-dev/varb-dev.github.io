@@ -77,6 +77,9 @@ nav {
 
 #gameCanvas.touch-steering {
     touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 /* Score Display */

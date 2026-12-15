@@ -109,6 +109,13 @@ if (touchMode) {
     restartButton.textContent = 'PLAY AGAIN';
     restartButton.removeAttribute('aria-keyshortcuts');
 
+    const suppressCanvasGesture = (event) => {
+        if (gameRunning) event.preventDefault();
+    };
+    // Safari can show a long-press callout even with touch-action disabled.
+    canvas.addEventListener('touchstart', suppressCanvasGesture, { passive: false });
+    canvas.addEventListener('contextmenu', suppressCanvasGesture);
+
     const releasePointer = (event) => {
         steering.left.delete(event.pointerId);
         steering.right.delete(event.pointerId);
