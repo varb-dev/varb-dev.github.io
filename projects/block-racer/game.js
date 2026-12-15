@@ -59,10 +59,16 @@ const fogNear = spawnDistance - 600;
 const fogFar = spawnDistance - 300;
 
 // Input
-const keys = {
-    left: false,
-    right: false
+const steering = {
+    left: new Set(),
+    right: new Set()
 };
+const touchMode = navigator.maxTouchPoints > 0 && (
+    /\b(Android|iPhone|iPad|iPod)\b/i.test(navigator.userAgent) ||
+    navigator.userAgentData?.platform === 'Android' ||
+    // iPadOS can report a Mac user agent when requesting desktop sites.
+    (navigator.maxTouchPoints > 1 && /\bMacintosh\b/.test(navigator.userAgent))
+);
 
 const cameraPitch = 22 * Math.PI / 180;
 const pitchSin = Math.sin(cameraPitch);
@@ -96,36 +102,75 @@ resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
 // Input Handlers
-document.addEventListener('keydown', (e) => {
-    if (e.key === ' ' && !gameOverScreen.hidden) {
-        e.preventDefault();
-        if (!e.repeat) restartGame();
-    }
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        keys.left = true;
-        e.preventDefault();
-    }
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        keys.right = true;
-        e.preventDefault();
-    }
-});
+if (touchMode) {
+    canvas.classList.add('touch-steering');
+    document.getElementById('keyboardHint').hidden = true;
+    document.getElementById('touchHint').hidden = false;
+    restartButton.textContent = 'PLAY AGAIN';
+    restartButton.removeAttribute('aria-keyshortcuts');
 
-document.addEventListener('keyup', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        keys.left = false;
-    }
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        keys.right = false;
-    }
-});
+    const releasePointer = (event) => {
+        steering.left.delete(event.pointerId);
+        steering.right.delete(event.pointerId);
+    };
 
+    function steerTouch(event) {
+        const { left, width } = canvas.getBoundingClientRect();
+        const direction = event.clientX < left + width / 2 ? 'left' : 'right';
+        releasePointer(event);
+        steering[direction].add(event.pointerId);
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+        if (!gameRunning || event.pointerType !== 'touch') return;
+        canvas.setPointerCapture(event.pointerId);
+        steerTouch(event);
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+        if (steering.left.has(event.pointerId) || steering.right.has(event.pointerId)) {
+            steerTouch(event);
+        }
+    });
+
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+    canvas.addEventListener('lostpointercapture', releasePointer);
+} else {
+    const keyDirections = new Map([
+        ['arrowleft', 'left'], ['a', 'left'], ['arrowright', 'right'], ['d', 'right']
+    ]);
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === ' ' && !gameOverScreen.hidden) {
+            event.preventDefault();
+            if (!event.repeat) restartGame();
+        }
+
+        const key = event.key.toLowerCase();
+        const direction = keyDirections.get(key);
+        if (direction) {
+            steering[direction].add(key);
+            event.preventDefault();
+        }
+    });
+
+    document.addEventListener('keyup', (event) => {
+        const key = event.key.toLowerCase();
+        const direction = keyDirections.get(key);
+        if (direction) steering[direction].delete(key);
+    });
+}
+
+function resetSteering() {
+    steering.left.clear();
+    steering.right.clear();
+}
+
+window.addEventListener('blur', resetSteering);
 document.addEventListener('visibilitychange', () => {
     previousFrameTime = null;
-    if (document.hidden) {
-        keys.left = false;
-        keys.right = false;
-    }
+    if (document.hidden) resetSteering();
 });
 
 // Button Handlers
@@ -327,10 +372,10 @@ function update() {
 
     // Player movement
     const moveSpeed = 5;
-    if (keys.left) {
+    if (steering.left.size > 0) {
         player.x -= moveSpeed;
     }
-    if (keys.right) {
+    if (steering.right.size > 0) {
         player.x += moveSpeed;
     }
 
@@ -436,6 +481,7 @@ function gameOver() {
     finalScoreText.textContent = score;
     gameOverScreen.hidden = false;
     scoreDisplay.hidden = true;
+    resetSteering();
 }
 
 // Restart Game
