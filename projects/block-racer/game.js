@@ -8,6 +8,7 @@ const gameOverScreen = document.getElementById('gameOverScreen');
 const scoreDisplay = document.getElementById('scoreDisplay');
 const scoreText = document.getElementById('score');
 const speedText = document.getElementById('speed');
+const horizontalSpeedText = document.getElementById('horizontalSpeed');
 const finalScoreText = document.getElementById('finalScore');
 const startButton = document.getElementById('startButton');
 const restartButton = document.getElementById('restartButton');
@@ -26,6 +27,7 @@ let previousFrameTime = null;
 let accumulator = 0;
 
 const baseForwardSpeed = 10;
+const baseHorizontalSpeed = 4;
 const speedGrowthScore = 175;
 const playfieldHalfWidth = 1920 / 2;
 
@@ -367,9 +369,15 @@ function getForwardSpeed() {
     return baseForwardSpeed * (1 + speedBonus);
 }
 
+function getHorizontalSpeed(forwardSpeed) {
+    return baseHorizontalSpeed + forwardSpeed / 10;
+}
+
 function updateScoreDisplay() {
+    const forwardSpeed = getForwardSpeed();
     scoreText.textContent = score;
-    speedText.textContent = getForwardSpeed().toFixed(2);
+    speedText.textContent = forwardSpeed.toFixed(2);
+    horizontalSpeedText.textContent = getHorizontalSpeed(forwardSpeed).toFixed(2);
 }
 
 // Update Game
@@ -378,7 +386,8 @@ function update() {
     previousDistanceTravelled = distanceTravelled;
 
     // Player movement
-    const moveSpeed = 5;
+    const forwardSpeed = getForwardSpeed();
+    const moveSpeed = getHorizontalSpeed(forwardSpeed);
     if (steering.left.size > 0) {
         player.x -= moveSpeed;
     }
@@ -388,7 +397,7 @@ function update() {
 
     keepPlayerInBounds();
 
-    const targetDistance = distanceTravelled + getForwardSpeed();
+    const targetDistance = distanceTravelled + forwardSpeed;
     spawnBlocks(targetDistance);
 
     // Keep blocks visible for the full interval between the two render positions.
