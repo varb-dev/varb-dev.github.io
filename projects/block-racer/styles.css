@@ -12,9 +12,13 @@ body, html {
     font-family: Arial, sans-serif;
 }
 
-.logo-link {
+.logo-link,
+.score-display {
     position: fixed;
     top: 10px;
+}
+
+.logo-link {
     left: 2rem;
     z-index: 1000;
 }
@@ -49,8 +53,6 @@ body, html {
 /* Score Display */
 .score-display {
     appearance: none;
-    position: absolute;
-    top: 20px;
     right: 2rem;
     color: white;
     font-family: inherit;
@@ -66,10 +68,14 @@ body, html {
 }
 
 .speed-display {
-    display: block;
+    display: none;
     margin-top: 0.25em;
     font-size: 0.75em;
     font-variant-numeric: tabular-nums;
+}
+
+.score-display[aria-pressed="true"] .speed-display {
+    display: block;
 }
 
 /* Game Menus */
@@ -145,8 +151,12 @@ body, html {
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-    .logo-link {
+    .logo-link,
+    .score-display {
         top: 15px;
+    }
+
+    .logo-link {
         left: 1rem;
     }
 
@@ -155,7 +165,6 @@ body, html {
     }
 
     .score-display {
-        top: 10px;
         right: 1rem;
         font-size: 20px;
         padding: 0.75rem 1rem;

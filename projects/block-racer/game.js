@@ -19,7 +19,7 @@ let score = 0;
 let distanceTravelled = 0;
 let previousDistanceTravelled = 0;
 let previousPlayerX = 0;
-let showFog = true;
+let debugMode = false;
 
 const simulationStep = 1000 / 60;
 const maxFrameDelta = 250;
@@ -186,8 +186,8 @@ document.addEventListener('visibilitychange', () => {
 startButton.addEventListener('click', startGame);
 restartButton.addEventListener('click', restartGame);
 scoreDisplay.addEventListener('click', () => {
-    showFog = !showFog;
-    scoreDisplay.setAttribute('aria-pressed', String(showFog));
+    debugMode = !debugMode;
+    scoreDisplay.setAttribute('aria-pressed', String(debugMode));
 });
 
 function project3D(x, y, z) {
@@ -225,10 +225,10 @@ class Block {
     }
 
     draw(z) {
-        if (z < despawnDistance || z > spawnDistance || (showFog && z >= fogFar)) return;
+        if (z < despawnDistance || z > spawnDistance || (!debugMode && z >= fogFar)) return;
 
         ctx.save();
-        if (showFog) {
+        if (!debugMode) {
             const visibility = Math.min(1, (fogFar - z) / (fogFar - fogNear));
             ctx.globalAlpha = visibility * visibility * (3 - 2 * visibility);
         }
@@ -441,7 +441,7 @@ function render(interpolation) {
     ctx.lineWidth = 1;
     ctx.lineJoin = 'round';
     drawRoad(renderDistance);
-    if (showFog) drawFog();
+    if (!debugMode) drawFog();
 
     // Draw in depth order so a passing block can move in front of the arrow.
     const firstDistant = blocks.findIndex(block => block.trackZ >= renderDistance);

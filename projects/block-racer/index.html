@@ -15,12 +15,12 @@
     <main class="game-area">
         <canvas id="gameCanvas"></canvas>
 
-        <button id="scoreDisplay" class="score-display" type="button" aria-pressed="true" aria-describedby="scoreFogHint" hidden>
+        <button id="scoreDisplay" class="score-display" type="button" aria-pressed="false" aria-describedby="scoreDebugHint" hidden>
             Score: <span id="score">0</span>
             <span class="speed-display">Speed: <span id="speed"></span></span>
             <span class="speed-display">Motion: <span id="horizontalSpeed"></span></span>
         </button>
-        <span id="scoreFogHint" hidden>Toggle fog</span>
+        <span id="scoreDebugHint" hidden>Toggle debug mode to show Speed and Motion and hide fog</span>
 
         <section id="startScreen" class="game-popup" aria-labelledby="startTitle">
             <h1 id="startTitle">BLOCK RACER</h1>
