@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Captured from the game background and Block.draw(0) with the block off-center. -->
+  <defs>
+    <linearGradient id="background" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#2a1a4a"/>
+      <stop offset="1" stop-color="#483d8b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#background)"/>
+  <g stroke="#e1dbff" stroke-opacity="0.5" stroke-width="0.19" stroke-linejoin="round">
+    <polygon points="10.44,13.13 34.76,13.13 59,27.84 28.62,27.84" fill="#9586df"/>
+    <polygon points="10.44,13.13 28.62,27.84 20.28,50.87 5,33.01" fill="#5b47b3"/>
+    <polygon points="28.62,27.84 59,27.84 47.89,50.87 20.28,50.87" fill="#6c5ac4"/>
+  </g>
+</svg>
